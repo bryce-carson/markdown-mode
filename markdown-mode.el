@@ -1062,7 +1062,8 @@ or
     markdown-regex-yaml-metadata-border))
 
 (defconst markdown-regex-inline-attributes
-  "[ \t]*\\(?:{:?\\)[ \t]*\\(?:\\(?:#[[:alpha:]_.:-]+\\|\\.[[:alpha:]_.:-]+\\|\\w+=['\"]?[^\n'\"}]*['\"]?\\),?[ \t]*\\)+\\(?:}\\)[ \t]*$"
+  ;; "[ \t]*\\(?:{:?\\)[ \t]*\\(?:\\(?:#[[:alpha:]_.:-]+\\|\\.[[:alpha:]_.:-]+\\|\\w+=['\"]?[^\n'\"}]*['\"]?\\),?[ \t]*\\)+\\(?:}\\)[ \t]*$"
+  "[ \t]*\\(?:{:?\\)[ \t]*\\(?:\\(?:[#.]?[A-Za-z_.:-]+\\(?:=['\"]?[^\n'\"}]*['\"]?\\)?\\),?[ \t]*\\)+\\(?:}\\)[ \t]*$"
   "Regular expression for matching inline identifiers or attribute lists.
 Compatible with Pandoc, Python Markdown, PHP Markdown Extra, and Leanpub.")
 
@@ -3456,7 +3457,8 @@ the buffer)."
   (when (markdown-match-inline-generic "[ \t]*\\({\\)\\([^\n]*\\)}[ \t]*$" last)
     (if (not (string-match-p markdown-regex-inline-attributes (match-string 0)))
         (markdown-match-inline-attributes last)
-      (unless (or (markdown-inline-code-at-pos-p (match-beginning 0))
+      (unless (or (markdown-code-block-at-pos (match-beginning 0))
+                  (markdown-inline-code-at-pos-p (match-beginning 0))
                   (markdown-inline-code-at-pos-p (match-end 0))
                   (markdown-in-comment-p))
         t))))
